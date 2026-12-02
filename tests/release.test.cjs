@@ -9,7 +9,7 @@ const config = require('../app.json').expo;
 test('release identity and version remain consistent with package metadata', () => {
   assert.equal(config.name, 'SmartPantry'); assert.equal(config.scheme, 'smartpantry');
   assert.equal(config.android.package, 'com.nerorebel.smartpantry');
-  assert.equal(config.version, '1.0.0'); assert.equal(config.version, require('../package.json').version);
+  assert.equal(config.version, '1.0.1'); assert.equal(config.version, require('../package.json').version);
   assert.ok(Number.isInteger(config.android.versionCode) && config.android.versionCode > 0);
   assert.equal(config.userInterfaceStyle, 'automatic'); assert.equal(config.android.allowBackup, false);
 });

@@ -36,7 +36,7 @@ barcode scanning, recipes, shopping lists and statistics.
 
 https://github.com/user-attachments/assets/0ae3dd25-a343-4550-8092-908a123bad0f
 
-## 📚 Project Documentation
+## Project documentation
 
 <p align="center">
   <b>Requirements • Architecture • Implementation • QA • Release</b>
@@ -44,8 +44,9 @@ https://github.com/user-attachments/assets/0ae3dd25-a343-4550-8092-908a123bad0f
 
 | Document | Description |
 | --- | --- |
-| 📋 [SPEC.md](SPEC.md) | Requirements, users, scope, constraints and acceptance criteria |
-| 🏗️ [DESIGN.md](DESIGN.md) | Architecture, data model, APIs, synchronization and technical decisions |
+| 📋 [SPEC.md](SPEC.md) | Testable acceptance criteria and verification scenarios |
+| 🏗️ [DESIGN.md](DESIGN.md) | Implemented architecture, data model, synchronization and runtime behavior |
+| 🛠️ [AGENTS.md](AGENTS.md) | SmartPantry-specific rules for coding agents and contributors |
 | 🧭 [project.md](project.md) | Initiative, epics, user stories, MVP and project scope |
 | 🔐 [auth-setup.md](docs/auth-setup.md) | Authentication, OAuth and account management |
 | ☁️ [cloud-sync.md](docs/cloud-sync.md) | Offline-first synchronization architecture |
@@ -55,7 +56,35 @@ https://github.com/user-attachments/assets/0ae3dd25-a343-4550-8092-908a123bad0f
 
 </div>
 
+SPEC, DESIGN and AGENTS describe the checked-in implementation rather than a future
+roadmap. Deployment prerequisites and unverified device/backend behavior are
+identified separately from implemented code. Older release notes describe their
+dated audit; they do not override the current configuration.
 
+## AI-assisted development workflow
+
+AI tools were used as engineering assistants within scoped tasks, with repository
+inspection, validation and human review as acceptance gates.
+
+1. **Requirements and acceptance criteria.** Requirements were converted into
+   concrete Given/When/Expected scenarios in SPEC. Vague statements such as
+   "sign-in works" were replaced with reproducible PASS/FAIL cases; unavailable
+   test prerequisites are recorded as BLOCKED rather than assumed to pass.
+2. **Repository-aware implementation.** Coding agents inspected the actual
+   structure, schemas, services and tests. AGENTS defines project-specific
+   constraints, including preserving offline SQLite behavior, user ownership and
+   existing auth/sync architecture. Agents were instructed not to invent features
+   or expand architecture beyond the task scope.
+3. **Architecture and documentation.** DESIGN was derived from the implemented
+   SQLite, Supabase Auth/database, sync, external API and UI code paths. Unsupported
+   deployment assumptions are recorded as prerequisites or limitations.
+4. **Testing and QA.** Generated or modified code was checked with the existing
+   automated suite. AI-assisted review searched for edge cases, inconsistencies
+   and documentation/code mismatches. Mocked/automated evidence is distinguished
+   from live backend and native/device checks; a failing check remains reported.
+5. **Human review.** AI output was reviewed before acceptance. A generated commit,
+   push or deployment was not treated as approval; final product decisions
+   remained with the development team.
 
 ## Development
 
@@ -65,6 +94,12 @@ Java 17 and Android SDK 36 with NDK 27.1.12297006 for local Android builds.
 ```sh
 npm ci
 ```
+
+Read SPEC for expected behavior, DESIGN before architecture/data changes and AGENTS
+before AI-assisted changes. Implement the smallest scoped change, run relevant
+tests, and use the full verification sequence below for cross-cutting changes.
+Review the diff, localization, migrations and secrets before committing. Commit
+only after human review; pushing and deployment are separate actions.
 
 ## Environment
 
@@ -90,41 +125,53 @@ SmartPantry uses native Expo modules and should be tested with an **Expo Develop
 ### Build Android
 
 ```bash
-npx expo run:android
+npm run android
 ```
 
 ### Start Metro
 
 ```bash
-npx expo start --dev-client
+npm start -- --dev-client
 ```
 
 ---
 
 # Android Release
 
-Current release:
+Current native identity from `app.json`:
 
 ```text
-SmartPantry 1.0.0
-versionCode 1
+SmartPantry 1.0.1
+versionCode 2
 package: com.nerorebel.smartpantry
+scheme: smartpantry
 ```
 
-Build:
+App configuration, package metadata, lockfile root metadata and the release test
+are aligned to **1.0.1**, with Android versionCode **2**. This retains the intentional
+app version bump from commit `28945b1` after the original 1.0.0 release.
+
+The checked-in local Gradle workflow generates native configuration, then builds
+both APK and AAB:
 
 ```powershell
-cd android
-.\gradlew assembleRelease
+npm run android:prepare
+npm run android:release
 ```
 
-Output:
+Artifacts are written under:
 
 ```text
-android/app/build/outputs/apk/release/app-release.apk
+android/app/build/outputs/apk/release/
+android/app/build/outputs/bundle/release/
 ```
 
-Release builds must be signed using the same production/upload keystore to remain upgrade-compatible.
+Without supplied upload-signing environment settings, the script produces unsigned
+verification artifacts, not installable/publishable releases. Signed upgrades must
+use the same production/upload keystore. See [release setup](docs/release-readiness.md)
+for signing variables and native prerequisites; its original version table is a
+historical audit, not the current version. No build or deployment is implied by
+running the documentation checks below.
 
 ---
 
@@ -220,7 +267,17 @@ Used for:
 
 # Project Status
 
-### SmartPantry v1.0.0
+### Implemented functionality
+
+Authentication uses Supabase email/password and Google OAuth. SQLite remains the
+runtime data source for a restored, locally prepared account; cloud sync merges
+owned records without making core CRUD depend on connectivity. Sync runs on account
+activation, foreground, debounced local changes and manual Sync now. There is no
+OS background job or guaranteed reconnect trigger after bounded retries expire.
+
+Languages are English (`en`), Slovak (`sk`), Russian (`ru`), Ukrainian (`uk`) and
+Hungarian (`hu`). Appearance includes Light/Dark/System, High Contrast and five
+accent colors.
 
 | Feature | Status |
 |---|:---:|
@@ -245,33 +302,37 @@ Used for:
 | Account Isolation | ✅ |
 | Localization | ✅ |
 | Themes | ✅ |
-| Android Release | ✅ |
+| Android Release | Local APK/AAB workflow; version alignment and release QA still required |
 
 ---
 
-# Testing
+## How to verify
 
-The project includes automated tests covering major application logic including:
+After `npm ci` and environment setup, run the checked-in commands from the project
+root. The dependency check reports Expo SDK compatibility without upgrading packages;
+the security check scans working-tree files and reachable Git history for its known
+credential patterns, not every possible privacy/security issue.
 
-- Authentication
-- Avatar handling
-- Notifications
-- Products
-- Recipes
-- Cloud synchronization
-- Account isolation
-- UI polish
-- Release configuration
-
-Release preparation completed with:
-
-```text
-TypeScript     ✅
-Lint           ✅
-Tests          ✅
-Android Build  ✅
-Signed APK     ✅
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run check:dependencies
+npm run check:security
+git diff --check
 ```
+
+Use the case IDs in [SPEC](SPEC.md) to record fixtures, observations and PASS/FAIL
+(or BLOCKED). [DESIGN's verification section](DESIGN.md#11-verification-and-deployment-prerequisites)
+maps automated suites to their evidence limits. Tests cover auth/account management,
+avatars, migrations/CRUD, sync/isolation/conflicts, API mapping, matching, reminders,
+system UI and release configuration. Record the actual results for the current
+checkout; do not change unrelated product code to hide a failing check.
+
+Native camera, notifications, auth links and Android keyboard/gesture behavior need
+a native build/device test. Automated tests do not establish deployed Supabase RLS,
+provider settings, SMTP/email delivery or OS notification delivery. Confirm those
+separately with disposable accounts using the linked auth, sync and release guides.
 
 ---
 
