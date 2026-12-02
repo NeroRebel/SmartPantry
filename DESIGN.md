@@ -554,6 +554,28 @@ a claimed encrypted vault or substitute for OS device security.
 
 ## 11. Verification and Deployment Prerequisites
 
+### Acceptance Traceability
+
+These are coverage entry points for the case IDs in SPEC.md, not a claim that each
+manual scenario has an automated equivalent or that deployed services passed QA.
+Test filenames below are relative to `tests/`; implementation paths are root-relative.
+
+| Requirement group | Implementation area | Automated evidence | Manual/live evidence |
+| --- | --- | --- | --- |
+| AUTH-* | `src/auth/auth-context.tsx`, `src/services/auth.ts`, auth/callback routes | `auth.test.cjs` | Supabase providers, mail delivery, native redirects/session restart |
+| PROFILE-* | `src/app/profile.tsx`, `src/services/avatars.ts`, auth metadata | `auth.test.cjs`, `avatars.test.cjs`, `account-management.test.cjs` | Gallery/upload, private Storage policies, confirmed credential changes |
+| DELETE-* | `src/services/account-deletion.ts`, `src/db/account-cleanup.ts`, `supabase/functions/delete-account/handler.ts` | `account-management.test.cjs`, `local-sync-migration.test.cjs`, `sync-service.test.cjs` | Deployed JWT/cascade/Storage cleanup and destructive disposable-account test |
+| PANTRY-* | `src/db/products.ts`, `src/components/product-form.tsx`, `src/services/product-lifecycle.ts` | `products.test.cjs`, `product-presets.test.cjs`, `local-sync-migration.test.cjs` | Android forms, persistence and offline cache |
+| SCAN-* | `src/app/(tabs)/scan.tsx`, `src/api/open-food-facts.ts`, `src/utils/scanned-product.ts` | `scanned-products.test.cjs`, `polish.test.cjs` | Physical camera/torch/permissions, live barcode and name search |
+| RECIPE-* | `src/api/recipes.ts`, `src/data/pantry-recipes.ts`, `src/data/recipe-shopping.ts` | `recipes.test.cjs`, `ingredient-matching.test.cjs`, `recipe-shopping.test.cjs` | Current TheMealDB responses, recipe/detail/shopping UI |
+| SHOP-* | `src/db/shopping-list.ts`, `src/app/shopping-list.tsx` | `shopping-list.test.cjs`, `recipe-shopping.test.cjs` | Add/edit/check/delete UI and restart |
+| STATS-* | `src/db/product-history.ts`, `src/utils/statistics.ts`, `src/app/statistics.tsx` | `product-history.test.cjs`, `local-sync-migration.test.cjs` | Lifecycle confirmations, date-period UI and displayed metrics |
+| NOTIFY-* | `src/services/notifications.ts`, `src/services/product-lifecycle.ts`, `src/utils/expiration-reminder.ts` | `notifications.test.cjs` | Android permission, pending OS requests, delivery/cancellation and account switching |
+| SYNC-* | `src/sync/`, `src/db/local-owner.ts`, `src/components/sync-section.tsx` | `sync-merge.test.cjs`, `sync-service.test.cjs`, `local-sync-migration.test.cjs`, `profile-sync.test.cjs` | Deployed schema/RLS/triggers, two devices/accounts, offline reconnect |
+| UI-* | `src/i18n/`, `src/theme/`, `src/app/` layouts | `polish.test.cjs`, `system-ui.test.cjs`, `auth.test.cjs` | Five languages/themes, font scaling, Android gestures/keyboard/accessibility |
+
+### Evidence Boundaries
+
 | Evidence | What it establishes / does not establish |
 | --- | --- |
 | tests/products, shopping-list, product-history, local-sync-migration | Real Node SQLite migrations/CRUD/transactions/ownership with mocked Expo bridge; not phone filesystem behavior |

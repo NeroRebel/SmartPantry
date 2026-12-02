@@ -47,6 +47,7 @@ https://github.com/user-attachments/assets/0ae3dd25-a343-4550-8092-908a123bad0f
 | 📋 [SPEC.md](SPEC.md) | Testable acceptance criteria and verification scenarios |
 | 🏗️ [DESIGN.md](DESIGN.md) | Implemented architecture, data model, synchronization and runtime behavior |
 | 🛠️ [AGENTS.md](AGENTS.md) | SmartPantry-specific rules for coding agents and contributors |
+| 🤖 [AI_LOG.md](docs/AI_LOG.md) | Record of substantial AI-assisted development work, outputs and decisions |
 | 🧭 [project.md](project.md) | Initiative, epics, user stories, MVP and project scope |
 | 🔐 [auth-setup.md](docs/auth-setup.md) | Authentication, OAuth and account management |
 | ☁️ [cloud-sync.md](docs/cloud-sync.md) | Offline-first synchronization architecture |
@@ -85,6 +86,9 @@ inspection, validation and human review as acceptance gates.
 5. **Human review.** AI output was reviewed before acceptance. A generated commit,
    push or deployment was not treated as approval; final product decisions
    remained with the development team.
+
+Substantial AI-assisted tasks, outputs and decisions are recorded in
+[docs/AI_LOG.md](docs/AI_LOG.md).
 
 ## Development
 

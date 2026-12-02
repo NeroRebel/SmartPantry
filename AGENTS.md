@@ -13,6 +13,28 @@ architecture. If docs and code disagree, identify the code path and record the
 mismatch before expanding scope. Documentation-only requests must not change app
 behavior, tests, configuration or database schemas to make a statement become true.
 
+## AI-assisted change workflow
+
+SPEC.md is the source of truth for expected behavior; DESIGN.md is the source of
+truth for implementation architecture. If code, SPEC and DESIGN disagree, report
+the mismatch rather than silently choosing one or changing product scope.
+
+1. Read the relevant acceptance criteria in SPEC.md.
+2. Read DESIGN.md before architecture, schema, auth or sync changes.
+3. Inspect the existing implementation before proposing changes.
+4. Do not invent behavior unsupported by code or approved requirements.
+5. Make the smallest scoped change required.
+6. Add or update tests where appropriate.
+7. Run the relevant validation commands listed below.
+8. Review the diff for unrelated changes, secrets and generated files.
+9. Report blocked live/backend/device checks explicitly.
+10. Do not commit, push or deploy unless explicitly authorized.
+
+Record substantial AI-assisted tasks, outputs, decisions and validation in
+`docs/AI_LOG.md`. Distinguish suggestions from accepted implementation and repository
+evidence from human decisions. Do not create noisy log entries for trivial formatting
+or typo fixes, or invent dates/models that were not recorded.
+
 ## Architecture and Navigation
 
 - Routes live only in `src/app/`. Non-route helpers belong in components/hooks/
